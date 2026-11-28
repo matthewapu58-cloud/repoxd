@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">GlowFit</string>
+    <string name="sign_in_google">Continuar con Google</string>
+    <string name="hero_banner_desc">Banner de transformación física y bienestar GlowFit</string>
+    <string name="coach_avatar_desc">Avatar de tu Coach IA GlowFit</string>
+    <string name="nutrition_bowl_desc">Plato saludable GlowFit</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_routines">Rutinas</string>
+    <string name="nav_diet">Dieta</string>
+    <string name="nav_coach">Coach IA</string>
+    <string name="nav_calendar">Agenda</string>
+    <string name="channel_alarms_name">Alarmas de Rutina</string>
+    <string name="channel_alarms_desc">Alertas puntuales para comenzar tus entrenamientos, comidas y metas</string>
+    <string name="channel_progress_name">Notificaciones de Progreso</string>
+    <string name="channel_progress_desc">Celebraciones de rachas, metas cumplidas y recordatorios diarios</string>
+</resources>

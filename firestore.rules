@@ -1,0 +1,266 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.age is int && data.age >= 13 && data.age <= 100 &&
+             data.fitnessLevel in ['PRINCIPIANTE', 'INTERMEDIO', 'AVANZADO'] &&
+             data.primaryGoal is string && data.primaryGoal.size() >= 2 && data.primaryGoal.size() <= 80 &&
+             data.glowFocusList is list && data.glowFocusList.size() <= 8 &&
+             (data.glowFocusList.size() == 0 || data.glowFocusList[0] is string) &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650 &&
+             data.totalWorkouts is int && data.totalWorkouts >= 0 && data.totalWorkouts <= 100000 &&
+             data.totalMinutes is int && data.totalMinutes >= 0 && data.totalMinutes <= 1000000 &&
+             data.xpPoints is int && data.xpPoints >= 0 && data.xpPoints <= 10000000 &&
+             data.waterGlassesToday is int && data.waterGlassesToday >= 0 && data.waterGlassesToday <= 30 &&
+             (!('lastWorkoutDate' in data) || (data.lastWorkoutDate is string && data.lastWorkoutDate.size() <= 20));
+    }
+
+    function isValidRoutine(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.focusArea is string && data.focusArea.size() >= 2 && data.focusArea.size() <= 60 &&
+             data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 180 &&
+             data.difficulty in ['PRINCIPIANTE', 'INTERMEDIO', 'AVANZADO'] &&
+             data.caloriesEstimate is int && data.caloriesEstimate >= 10 && data.caloriesEstimate <= 2000 &&
+             data.glowHabits is list && data.glowHabits.size() <= 6 &&
+             (data.glowHabits.size() == 0 || data.glowHabits[0] is string) &&
+             data.exercises is list && data.exercises.size() >= 1 && data.exercises.size() <= 15 &&
+             data.exercises[0] is map &&
+             data.scheduledDays is list && data.scheduledDays.size() <= 7 &&
+             (data.scheduledDays.size() == 0 || data.scheduledDays[0] is string) &&
+             data.scheduledTime is string && data.scheduledTime.size() <= 10 &&
+             data.alarmEnabled is bool &&
+             data.calendarSynced is bool &&
+             data.calendarEventId is int && data.calendarEventId >= 0 &&
+             data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 10000;
+    }
+
+    function isValidMealPlan(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.dailyCalories is int && data.dailyCalories >= 800 && data.dailyCalories <= 6000 &&
+             (data.waterTargetLiters is float || data.waterTargetLiters is int) &&
+             data.waterTargetLiters >= 0.5 && data.waterTargetLiters <= 8.0 &&
+             data.glowNutrientsFocus is string && data.glowNutrientsFocus.size() >= 2 && data.glowNutrientsFocus.size() <= 140 &&
+             data.meals is list && data.meals.size() >= 1 && data.meals.size() <= 8 &&
+             data.meals[0] is map &&
+             data.scheduledDate is string && data.scheduledDate.size() <= 20 &&
+             data.calendarSynced is bool &&
+             data.calendarEventId is int && data.calendarEventId >= 0;
+    }
+
+    function isValidGoal(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.category in ['EJERCICIO', 'GLOW_UP', 'NUTRICION', 'HABITO'] &&
+             data.targetValue is int && data.targetValue >= 1 && data.targetValue <= 10000 &&
+             data.currentValue is int && data.currentValue >= 0 && data.currentValue <= 10000 &&
+             data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 20 &&
+             data.targetDate is string && data.targetDate.size() <= 20 &&
+             data.reminderTime is string && data.reminderTime.size() <= 10 &&
+             data.alarmEnabled is bool &&
+             data.calendarSynced is bool &&
+             data.calendarEventId is int && data.calendarEventId >= 0 &&
+             data.completed is bool;
+    }
+
+    function isValidAlarm(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.label is string && data.label.size() >= 2 && data.label.size() <= 80 &&
+             data.alarmType in ['RUTINA', 'DIETA', 'META', 'HIDRATACION'] &&
+             data.hour is int && data.hour >= 0 && data.hour <= 23 &&
+             data.minute is int && data.minute >= 0 && data.minute <= 59 &&
+             data.daysOfWeek is list && data.daysOfWeek.size() <= 7 &&
+             (data.daysOfWeek.size() == 0 || data.daysOfWeek[0] is int) &&
+             data.enabled is bool &&
+             data.linkedRoutineId is string && data.linkedRoutineId.size() <= 128 &&
+             data.calendarSynced is bool &&
+             data.calendarEventId is int && data.calendarEventId >= 0;
+    }
+
+    function isValidCalendarEvent(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.description is string && data.description.size() <= 300 &&
+             data.eventType in ['RUTINA', 'DIETA', 'META', 'ALARMA'] &&
+             data.dateIso is string && data.dateIso.size() >= 8 && data.dateIso.size() <= 20 &&
+             data.startTime is string && data.startTime.size() >= 4 && data.startTime.size() <= 10 &&
+             data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 480 &&
+             data.completed is bool &&
+             data.deviceCalendarEventId is int && data.deviceCalendarEventId >= 0;
+    }
+
+    function isValidChatMessage(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.sender in ['USER', 'COACH'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 4000 &&
+             data.viaVoiceCall is bool &&
+             data.actionTag is string && data.actionTag.size() <= 40;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'age', 'fitnessLevel', 'primaryGoal', 'glowFocusList', 'streakDays', 'totalWorkouts', 'totalMinutes', 'xpPoints', 'waterGlassesToday', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'age', 'fitnessLevel', 'primaryGoal', 'glowFocusList', 'streakDays', 'totalWorkouts', 'totalMinutes', 'xpPoints', 'waterGlassesToday', 'lastWorkoutDate', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidUserProfile(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'age', 'fitnessLevel', 'primaryGoal', 'glowFocusList', 'streakDays', 'totalWorkouts', 'totalMinutes', 'xpPoints', 'waterGlassesToday', 'lastWorkoutDate', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /routines/{routineId} {
+        allow get: if isOwner(userId) && isValidId(routineId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(routineId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'focusArea', 'durationMinutes', 'difficulty', 'caloriesEstimate', 'glowHabits', 'exercises', 'scheduledDays', 'scheduledTime', 'alarmEnabled', 'calendarSynced', 'calendarEventId', 'completedCount', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'focusArea', 'durationMinutes', 'difficulty', 'caloriesEstimate', 'glowHabits', 'exercises', 'scheduledDays', 'scheduledTime', 'alarmEnabled', 'calendarSynced', 'calendarEventId', 'completedCount', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidRoutine(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(routineId) &&
+                         isValidRoutine(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'focusArea', 'durationMinutes', 'difficulty', 'caloriesEstimate', 'glowHabits', 'exercises', 'scheduledDays', 'scheduledTime', 'alarmEnabled', 'calendarSynced', 'calendarEventId', 'completedCount', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(routineId);
+      }
+
+      match /mealPlans/{mealPlanId} {
+        allow get: if isOwner(userId) && isValidId(mealPlanId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(mealPlanId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'dailyCalories', 'waterTargetLiters', 'glowNutrientsFocus', 'meals', 'scheduledDate', 'calendarSynced', 'calendarEventId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'dailyCalories', 'waterTargetLiters', 'glowNutrientsFocus', 'meals', 'scheduledDate', 'calendarSynced', 'calendarEventId', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidMealPlan(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(mealPlanId) &&
+                         isValidMealPlan(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dailyCalories', 'waterTargetLiters', 'glowNutrientsFocus', 'meals', 'scheduledDate', 'calendarSynced', 'calendarEventId', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(mealPlanId);
+      }
+
+      match /goals/{goalId} {
+        allow get: if isOwner(userId) && isValidId(goalId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(goalId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'targetValue', 'currentValue', 'unit', 'targetDate', 'reminderTime', 'alarmEnabled', 'calendarSynced', 'calendarEventId', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'targetValue', 'currentValue', 'unit', 'targetDate', 'reminderTime', 'alarmEnabled', 'calendarSynced', 'calendarEventId', 'completed', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidGoal(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(goalId) &&
+                         isValidGoal(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'targetValue', 'currentValue', 'unit', 'targetDate', 'reminderTime', 'alarmEnabled', 'calendarSynced', 'calendarEventId', 'completed', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(goalId);
+      }
+
+      match /alarms/{alarmId} {
+        allow get: if isOwner(userId) && isValidId(alarmId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(alarmId) &&
+                         incoming().keys().hasAll(['userId', 'label', 'alarmType', 'hour', 'minute', 'daysOfWeek', 'enabled', 'linkedRoutineId', 'calendarSynced', 'calendarEventId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'label', 'alarmType', 'hour', 'minute', 'daysOfWeek', 'enabled', 'linkedRoutineId', 'calendarSynced', 'calendarEventId', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidAlarm(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(alarmId) &&
+                         isValidAlarm(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['label', 'alarmType', 'hour', 'minute', 'daysOfWeek', 'enabled', 'linkedRoutineId', 'calendarSynced', 'calendarEventId', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(alarmId);
+      }
+
+      match /calendarEvents/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(eventId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'description', 'eventType', 'dateIso', 'startTime', 'durationMinutes', 'completed', 'deviceCalendarEventId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'description', 'eventType', 'dateIso', 'startTime', 'durationMinutes', 'completed', 'deviceCalendarEventId', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidCalendarEvent(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(eventId) &&
+                         isValidCalendarEvent(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'eventType', 'dateIso', 'startTime', 'durationMinutes', 'completed', 'deviceCalendarEventId', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+
+      match /chatMessages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll(['userId', 'sender', 'text', 'viaVoiceCall', 'actionTag', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sender', 'text', 'viaVoiceCall', 'actionTag', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidChatMessage(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+    }
+  }
+}

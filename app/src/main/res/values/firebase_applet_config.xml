@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-glowfit-8333e5e1-e78b-40c5-8ca4-ef238e50a862</string>
+    <string name="recaptcha_site_key" translatable="false">6LeOCDYuAAAAAAaOCm7s7qo2Q9ICZICx-W5Uq653</string>
+</resources>

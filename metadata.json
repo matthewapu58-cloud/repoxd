@@ -1,0 +1,6 @@
+{
+  "name": "GlowFit",
+  "description": "Tu coach personal de ejercicio, glow-up, nutrición, metas progresivas, llamadas de voz con IA, alarmas y sincronización con tu calendario.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

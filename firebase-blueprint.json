@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil del usuario con su edad, nivel físico, objetivo de glow-up y métricas de progreso.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID del usuario." },
+        "displayName": { "type": "string", "description": "Nombre del usuario." },
+        "age": { "type": "integer", "description": "Edad del usuario en años (13-100)." },
+        "fitnessLevel": {
+          "type": "string",
+          "enum": ["PRINCIPIANTE", "INTERMEDIO", "AVANZADO"],
+          "description": "Nivel físico actual."
+        },
+        "primaryGoal": { "type": "string", "description": "Meta principal de transformación." },
+        "glowFocusList": { "type": "array", "description": "Áreas de enfoque glow-up." },
+        "streakDays": { "type": "integer", "description": "Racha actual de días activos." },
+        "totalWorkouts": { "type": "integer", "description": "Total de entrenamientos completados." },
+        "totalMinutes": { "type": "integer", "description": "Minutos totales entrenados." },
+        "xpPoints": { "type": "integer", "description": "Puntos de progreso estilo de vida." },
+        "waterGlassesToday": { "type": "integer", "description": "Vasos de agua consumidos hoy." },
+        "lastWorkoutDate": { "type": "string", "description": "Última fecha de entrenamiento (YYYY-MM-DD)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Fecha de creación (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Última actualización (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "displayName", "age", "fitnessLevel", "primaryGoal", "glowFocusList", "streakDays", "totalWorkouts", "totalMinutes", "xpPoints", "waterGlassesToday", "createdAt", "updatedAt"]
+    },
+    "WorkoutRoutine": {
+      "title": "WorkoutRoutine",
+      "description": "Rutina personalizada de ejercicio y hábitos glow-up generada por IA o por el usuario.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "focusArea": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "difficulty": { "type": "string", "enum": ["PRINCIPIANTE", "INTERMEDIO", "AVANZADO"] },
+        "caloriesEstimate": { "type": "integer" },
+        "glowHabits": { "type": "array" },
+        "exercises": { "type": "array" },
+        "scheduledDays": { "type": "array" },
+        "scheduledTime": { "type": "string" },
+        "alarmEnabled": { "type": "boolean" },
+        "calendarSynced": { "type": "boolean" },
+        "calendarEventId": { "type": "integer" },
+        "completedCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "focusArea", "durationMinutes", "difficulty", "caloriesEstimate", "glowHabits", "exercises", "scheduledDays", "scheduledTime", "alarmEnabled", "calendarSynced", "calendarEventId", "completedCount", "createdAt", "updatedAt"]
+    },
+    "MealPlan": {
+      "title": "MealPlan",
+      "description": "Plan de dieta y nutrición glow-up personalizado según edad y metas.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "dailyCalories": { "type": "integer" },
+        "waterTargetLiters": { "type": "number" },
+        "glowNutrientsFocus": { "type": "string" },
+        "meals": { "type": "array" },
+        "scheduledDate": { "type": "string" },
+        "calendarSynced": { "type": "boolean" },
+        "calendarEventId": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "dailyCalories", "waterTargetLiters", "glowNutrientsFocus", "meals", "scheduledDate", "calendarSynced", "calendarEventId", "createdAt", "updatedAt"]
+    },
+    "LifestyleGoal": {
+      "title": "LifestyleGoal",
+      "description": "Meta progresiva de transformación de estilo de vida sincronizada con alarmas y calendario.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["EJERCICIO", "GLOW_UP", "NUTRICION", "HABITO"] },
+        "targetValue": { "type": "integer" },
+        "currentValue": { "type": "integer" },
+        "unit": { "type": "string" },
+        "targetDate": { "type": "string" },
+        "reminderTime": { "type": "string" },
+        "alarmEnabled": { "type": "boolean" },
+        "calendarSynced": { "type": "boolean" },
+        "calendarEventId": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "targetValue", "currentValue", "unit", "targetDate", "reminderTime", "alarmEnabled", "calendarSynced", "calendarEventId", "completed", "createdAt", "updatedAt"]
+    },
+    "RoutineAlarm": {
+      "title": "RoutineAlarm",
+      "description": "Alarma programada para iniciar rutinas, comidas, hidratación o metas.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "alarmType": { "type": "string", "enum": ["RUTINA", "DIETA", "META", "HIDRATACION"] },
+        "hour": { "type": "integer" },
+        "minute": { "type": "integer" },
+        "daysOfWeek": { "type": "array" },
+        "enabled": { "type": "boolean" },
+        "linkedRoutineId": { "type": "string" },
+        "calendarSynced": { "type": "boolean" },
+        "calendarEventId": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "label", "alarmType", "hour", "minute", "daysOfWeek", "enabled", "linkedRoutineId", "calendarSynced", "calendarEventId", "createdAt", "updatedAt"]
+    },
+    "SyncedCalendarEvent": {
+      "title": "SyncedCalendarEvent",
+      "description": "Evento unificado en la agenda de GlowFit y sincronizado con el calendario del dispositivo.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["RUTINA", "DIETA", "META", "ALARMA"] },
+        "dateIso": { "type": "string" },
+        "startTime": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "deviceCalendarEventId": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "description", "eventType", "dateIso", "startTime", "durationMinutes", "completed", "deviceCalendarEventId", "createdAt", "updatedAt"]
+    },
+    "CoachMessage": {
+      "title": "CoachMessage",
+      "description": "Mensaje de chat o transcripción de llamada con el agente IA.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sender": { "type": "string", "enum": ["USER", "COACH"] },
+        "text": { "type": "string" },
+        "viaVoiceCall": { "type": "boolean" },
+        "actionTag": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sender", "text", "viaVoiceCall", "actionTag", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil personalizado del usuario."
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": { "$ref": "#/entities/WorkoutRoutine" },
+      "description": "Rutinas de ejercicio y glow-up del usuario."
+    },
+    "/users/{userId}/mealPlans/{mealPlanId}": {
+      "schema": { "$ref": "#/entities/MealPlan" },
+      "description": "Planes nutricionales personalizados del usuario."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/LifestyleGoal" },
+      "description": "Metas progresivas de transformación del usuario."
+    },
+    "/users/{userId}/alarms/{alarmId}": {
+      "schema": { "$ref": "#/entities/RoutineAlarm" },
+      "description": "Alarmas configuradas para rutinas, dietas y metas."
+    },
+    "/users/{userId}/calendarEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/SyncedCalendarEvent" },
+      "description": "Agenda sincronizada de rutinas, dietas, metas y alarmas."
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/CoachMessage" },
+      "description": "Historial de conversación y llamadas con el coach IA."
+    }
+  }
+}
